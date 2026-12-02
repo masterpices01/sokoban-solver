@@ -1,6 +1,7 @@
 # Sokoban Map Editor & Auto Solver
 
 A browser-based Sokoban level editor, A* auto-solver (with Web Worker support), interactive playtest mode, and JSON map exporter.
+[sokoban-solver.pufferfishhehehe.workers.dev/](https://sokoban-solver.pufferfishhehehe.workers.dev/)
 
 ## Project Structure
 
