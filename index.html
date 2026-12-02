@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sokoban Map Editor & Solver</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="flex flex-col h-screen w-screen app-body">
+
+  <!-- Main 3-Column Workspace -->
+  <div class="flex flex-1 min-h-0 flex-col lg:flex-row overflow-hidden">
+
+    <!-- ==================== LEFT PANEL ==================== -->
+    <aside class="w-full lg:w-[290px] xl:w-[310px] shrink-0 app-panel border-b lg:border-b-0 lg:border-r app-border flex flex-col max-h-[38vh] lg:max-h-full overflow-y-auto">
+      <!-- Header -->
+      <div class="px-4 py-3.5 border-b app-border flex items-center justify-between sticky top-0 app-panel z-10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-[#f1cb59] border-2 border-[#c99e30] flex items-center justify-center shadow-sm">
+            <span class="text-[#7c5c16] font-extrabold text-sm leading-none">X</span>
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-wide app-text-primary" data-i18n="appTitle">Sokoban Solver</h1>
+            <p class="text-[11px] app-text-muted" data-i18n="appSubtitle">Map Editor & Auto Solver</p>
+          </div>
+        </div>
+        <span class="text-[10px] px-2 py-0.5 rounded-full app-badge font-medium" data-i18n="autoSave">Auto-Save</span>
+      </div>
+
+      <div class="p-4 space-y-5">
+
+        <!-- 1. Grid Settings -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider app-text-muted" data-i18n="gridSettings">Grid Settings</h2>
+            <!-- Grid Mode Toggle -->
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <span class="text-xs app-text-secondary" data-i18n="gridMode">Grid Mode</span>
+              <div class="relative">
+                <input type="checkbox" id="gridModeToggle" class="sr-only peer" checked />
+                <div class="w-9 h-5 toggle-track rounded-full peer peer-checked:bg-[#f1cb59] transition-colors"></div>
+                <div class="absolute left-0.5 top-0.5 w-4 h-4 toggle-thumb rounded-full transition-transform peer-checked:translate-x-4"></div>
+              </div>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="app-input-box border app-border rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+              <label for="gridWidthInput" class="text-xs app-text-muted font-medium" data-i18n="widthLabel">W (X)</label>
+              <input type="number" id="gridWidthInput" min="4" max="25" value="10"
+                class="w-14 bg-transparent text-right text-sm font-semibold app-text-primary focus:outline-none" />
+            </div>
+            <div class="app-input-box border app-border rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+              <label for="gridHeightInput" class="text-xs app-text-muted font-medium" data-i18n="heightLabel">H (Y)</label>
+              <input type="number" id="gridHeightInput" min="4" max="25" value="10"
+                class="w-14 bg-transparent text-right text-sm font-semibold app-text-primary focus:outline-none" />
+            </div>
+          </div>
+
+          <button id="applyGridSizeBtn" data-i18n="applyGridSize"
+            class="w-full py-1.5 px-3 rounded-lg app-btn-secondary active:scale-[0.99] text-xs font-medium transition">
+            Apply Grid Size
+          </button>
+        </section>
+
+        <hr class="app-border" />
+
+        <!-- 2. Editing Tools -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider app-text-muted" data-i18n="toolsTitle">Tools (Overwrite)</h2>
+            <span class="text-[11px] app-text-muted" data-i18n="hotkeysHint">Hotkeys</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2" id="toolList">
+            <button data-tool="1" class="tool-btn active flex items-center justify-between px-2.5 py-2 rounded-lg app-card border app-border transition text-left">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-sm bg-[#8e8c95] border-t-2 border-l-2 border-[#b6b4be] border-b-2 border-r-2 border-[#5c5a63] inline-block shrink-0"></span>
+                <span class="text-xs font-medium" data-i18n="toolWall">Wall</span>
+              </div>
+              <kbd data-hotkey-badge="wall" class="hotkey-kbd text-[10px] px-1.5 py-0.5 rounded font-mono">Q</kbd>
+            </button>
+
+            <button data-tool="2" class="tool-btn flex items-center justify-between px-2.5 py-2 rounded-lg app-card border app-border transition text-left">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-sm bg-[#616069] border border-[#3e3d45] inline-block shrink-0"></span>
+                <span class="text-xs font-medium" data-i18n="toolFloor">Floor</span>
+              </div>
+              <kbd data-hotkey-badge="floor" class="hotkey-kbd text-[10px] px-1.5 py-0.5 rounded font-mono">W</kbd>
+            </button>
+
+            <button data-tool="3" class="tool-btn flex items-center justify-between px-2.5 py-2 rounded-lg app-card border app-border transition text-left">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-sm bg-[#f1cb59] border border-[#c99e30] inline-flex items-center justify-center text-[10px] font-bold text-[#a68028] shrink-0">X</span>
+                <span class="text-xs font-medium" data-i18n="toolBox">Box</span>
+              </div>
+              <kbd data-hotkey-badge="box" class="hotkey-kbd text-[10px] px-1.5 py-0.5 rounded font-mono">E</kbd>
+            </button>
+
+            <button data-tool="4" class="tool-btn flex items-center justify-between px-2.5 py-2 rounded-lg app-card border app-border transition text-left">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-sm bg-[#47464e] inline-flex items-center justify-center shrink-0">
+                  <span class="w-2.5 h-2.5 rounded-full border-2 border-[#9d9ba6]"></span>
+                </span>
+                <span class="text-xs font-medium" data-i18n="toolTarget">Target</span>
+              </div>
+              <kbd data-hotkey-badge="target" class="hotkey-kbd text-[10px] px-1.5 py-0.5 rounded font-mono">R</kbd>
+            </button>
+
+            <button data-tool="5" class="tool-btn flex items-center justify-between px-2.5 py-2 rounded-lg app-card border app-border transition text-left">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-[#2c2b32] border border-[#7f7d88] inline-flex items-center justify-center shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#d4d2dc]"></span>
+                </span>
+                <span class="text-xs font-medium" data-i18n="toolPlayer">Player</span>
+              </div>
+              <kbd data-hotkey-badge="player" class="hotkey-kbd text-[10px] px-1.5 py-0.5 rounded font-mono">T</kbd>
+            </button>
+
+            <button data-tool="0" class="tool-btn flex items-center justify-between px-2.5 py-2 rounded-lg app-card border app-border transition text-left">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-sm app-input-box border border-dashed border-[#8a8896] inline-block shrink-0"></span>
+                <span class="text-xs font-medium app-text-secondary" data-i18n="toolClear">Clear</span>
+              </div>
+              <kbd data-hotkey-badge="clear" class="hotkey-kbd text-[10px] px-1.5 py-0.5 rounded font-mono">D</kbd>
+            </button>
+          </div>
+
+          <!-- Undo / Redo Quick Buttons -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="undoBtn" class="py-1.5 px-2.5 rounded-lg app-btn-subtle text-xs flex items-center justify-center gap-1.5 disabled:opacity-40 transition">
+              <span data-i18n="undo">↶ Undo</span>
+              <span class="text-[10px] app-text-muted">Ctrl+Z</span>
+            </button>
+            <button id="redoBtn" class="py-1.5 px-2.5 rounded-lg app-btn-subtle text-xs flex items-center justify-center gap-1.5 disabled:opacity-40 transition">
+              <span data-i18n="redo">↷ Redo</span>
+              <span class="text-[10px] app-text-muted">Ctrl+Y</span>
+            </button>
+          </div>
+        </section>
+
+        <hr class="app-border" />
+
+        <!-- 3. 5 Editable Presets -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider app-text-muted" data-i18n="presetsTitle">Presets (Editable)</h2>
+          </div>
+          <div id="presetList" class="space-y-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <hr class="app-border" />
+
+        <!-- 4. Reset Controls -->
+        <section class="space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="resetMapBtn" data-i18n="resetMap"
+              class="py-2 px-3 rounded-lg app-btn-danger text-xs font-medium transition">
+              Reset Map
+            </button>
+            <button id="restorePresetsBtn" data-i18n="restorePresets"
+              class="py-2 px-3 rounded-lg app-btn-secondary text-xs font-medium transition">
+              Restore Presets
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- ==================== CENTER CANVAS ==================== -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-0 app-body relative">
+      <!-- Top Floating Overlay Controls -->
+      <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none">
+        <div class="pointer-events-auto flex items-center gap-2 app-overlay backdrop-blur-md border app-border rounded-xl px-3 py-1.5 shadow-lg">
+          <span id="modeBadge" class="w-2 h-2 rounded-full bg-[#f1cb59]"></span>
+          <span id="modeLabel" class="text-xs font-medium app-text-primary">Edit Mode</span>
+          <span class="app-text-muted">|</span>
+          <span id="activePresetTitle" class="text-xs app-text-muted">Preset 1</span>
+        </div>
+
+        <div class="pointer-events-auto flex items-center gap-1.5 app-overlay backdrop-blur-md border app-border rounded-xl px-2.5 py-1 shadow-lg">
+          <button id="zoomOutBtn" title="Zoom Out" class="w-6 h-6 rounded-md app-hover-bg text-sm font-bold app-text-secondary flex items-center justify-center">−</button>
+          <span id="zoomDisplay" class="text-xs font-mono app-accent-text w-11 text-center">100%</span>
+          <button id="zoomInBtn" title="Zoom In" class="w-6 h-6 rounded-md app-hover-bg text-sm font-bold app-text-secondary flex items-center justify-center">+</button>
+          <div class="w-px h-4 app-divider mx-0.5"></div>
+          <button id="resetViewBtn" data-i18n="resetView" class="px-2 py-0.5 rounded-md app-hover-bg text-[11px] app-text-secondary transition">Reset View</button>
+        </div>
+      </div>
+
+      <!-- Canvas Container -->
+      <div id="canvasWrapper" class="flex-1 relative overflow-hidden">
+        <canvas id="sokobanCanvas" class="cursor-paint"></canvas>
+      </div>
+
+      <!-- Bottom Status Bar -->
+      <footer class="h-8 shrink-0 app-footer border-t app-border px-3 flex items-center justify-between text-[11px] app-text-muted overflow-x-auto gap-4">
+        <div class="flex items-center gap-3 whitespace-nowrap" id="footerHints">
+          <span><strong id="footerToolKeys" class="app-accent-text">Q/W/E/R/T/D</strong> <span data-i18n="hintTools">Tools</span></span>
+          <span><strong id="footerPlaytestKeys" class="app-accent-text">O/P</strong> <span data-i18n="hintPlaytest">Playtest</span></span>
+          <span><strong class="app-accent-text">Shift / Ctrl + Drag</strong> <span data-i18n="hintPan">Pan</span></span>
+          <span><strong class="app-accent-text">Ctrl + Wheel</strong> <span data-i18n="hintZoom">Zoom</span></span>
+          <span><strong class="app-accent-text">Ctrl + Z / Y</strong> <span data-i18n="hintUndoRedo">Undo/Redo</span></span>
+        </div>
+        <div class="flex items-center gap-3 whitespace-nowrap font-mono">
+          <span id="coordDisplay">Pos: (-, -)</span>
+          <span id="mapStatsDisplay">Boxes: 0 / Targets: 0</span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- ==================== RIGHT PANEL ==================== -->
+    <aside class="w-full lg:w-[320px] xl:w-[340px] shrink-0 app-panel border-t lg:border-t-0 lg:border-l app-border flex flex-col max-h-[38vh] lg:max-h-full overflow-y-auto relative">
+      <!-- Right Panel Top Header with Hotkeys & Settings Buttons -->
+      <div class="px-4 py-3 border-b app-border flex items-center justify-between sticky top-0 app-panel z-20">
+        <h2 class="text-xs font-semibold uppercase tracking-wider app-text-muted" data-i18n="solverControlTitle">Solver & Playback</h2>
+        <div class="relative flex items-center gap-1.5">
+          <!-- Hotkeys Settings Button (Left of Settings Gear) -->
+          <button id="hotkeysBtn" title="Hotkeys"
+            class="w-8 h-8 rounded-lg app-icon-btn flex items-center justify-center transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+              <path d="M6 8h.001"></path>
+              <path d="M10 8h.001"></path>
+              <path d="M14 8h.001"></path>
+              <path d="M18 8h.001"></path>
+              <path d="M8 12h.001"></path>
+              <path d="M12 12h.001"></path>
+              <path d="M16 12h.001"></path>
+              <path d="M7 16h10"></path>
+            </svg>
+          </button>
+
+          <!-- Settings Gear Button -->
+          <button id="settingsBtn" title="Settings"
+            class="w-8 h-8 rounded-lg app-icon-btn flex items-center justify-center transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+
+          <!-- Hotkeys Settings Popover Panel -->
+          <div id="hotkeysPanel" class="hidden absolute right-0 top-10 w-64 rounded-xl app-popover border app-border-strong shadow-2xl p-3.5 z-30 space-y-3">
+            <div class="flex items-center justify-between border-b app-border pb-2">
+              <span class="text-xs font-bold app-text-primary" data-i18n="hotkeysPanelTitle">Hotkey Settings</span>
+              <button id="closeHotkeysBtn" class="text-xs app-text-muted hover:opacity-80">✕</button>
+            </div>
+            <p class="text-[11px] app-text-muted leading-snug" data-i18n="hotkeysPanelHint">Click a key button, then press a new key. Press Esc to cancel.</p>
+            <div id="hotkeyListContainer" class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+              <!-- Populated by JS -->
+            </div>
+            <button id="resetHotkeysBtn" data-i18n="resetHotkeys"
+              class="w-full py-1.5 px-3 rounded-lg app-btn-danger text-xs font-medium transition">
+              Reset Default Hotkeys
+            </button>
+          </div>
+
+          <!-- Settings Popover Panel -->
+          <div id="settingsPanel" class="hidden absolute right-0 top-10 w-60 rounded-xl app-popover border app-border-strong shadow-2xl p-3.5 z-30 space-y-3.5">
+            <div class="flex items-center justify-between border-b app-border pb-2">
+              <span class="text-xs font-bold app-text-primary" data-i18n="settingsTitle">Settings</span>
+              <button id="closeSettingsBtn" class="text-xs app-text-muted hover:opacity-80">✕</button>
+            </div>
+
+            <!-- Theme Toggle (Light / Dark) -->
+            <div class="space-y-2">
+              <label class="block text-[11px] font-medium app-text-muted" data-i18n="themeLabel">Appearance</label>
+              <div class="flex items-center justify-between px-2.5 py-2 rounded-lg app-input-box border app-border">
+                <span class="text-xs font-medium app-text-secondary flex items-center gap-1.5">
+                  <span id="themeIcon">☀️</span>
+                  <span id="themeModeText" data-i18n="themeLight">Light</span>
+                </span>
+                <label class="inline-flex items-center cursor-pointer">
+                  <div class="relative">
+                    <input type="checkbox" id="themeToggle" class="sr-only peer" />
+                    <div class="w-10 h-5 toggle-track rounded-full peer peer-checked:bg-[#f1cb59] transition-colors"></div>
+                    <div class="absolute left-0.5 top-0.5 w-4 h-4 toggle-thumb rounded-full transition-transform peer-checked:translate-x-5"></div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Language Selector -->
+            <div class="space-y-2">
+              <label class="block text-[11px] font-medium app-text-muted" data-i18n="languageLabel">Language</label>
+              <div class="grid grid-cols-1 gap-1.5" id="langOptions">
+                <button data-lang="en" class="lang-btn px-2.5 py-1.5 rounded-lg border app-border app-input-box text-left text-xs font-medium app-text-secondary transition">English</button>
+                <button data-lang="zh" class="lang-btn px-2.5 py-1.5 rounded-lg border app-border app-input-box text-left text-xs font-medium app-text-secondary transition">繁體中文</button>
+                <button data-lang="ja" class="lang-btn px-2.5 py-1.5 rounded-lg border app-border app-input-box text-left text-xs font-medium app-text-secondary transition">日本語</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 space-y-5 flex-1 flex flex-col">
+
+        <!-- 1. Manual Solver Test & Status Card -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider app-text-muted" data-i18n="solverStatusHeader">Solvability Test</h2>
+            <span id="solveTimeDisplay" class="text-[11px] font-mono app-text-muted"></span>
+          </div>
+
+          <button id="testSolveBtn" disabled
+            class="w-full py-2.5 px-4 rounded-xl app-btn-primary font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
+            <span>⚡</span>
+            <span data-i18n="testSolveBtn">Test Solvability</span>
+          </button>
+
+          <div id="solverStatusCard" class="rounded-xl p-3.5 border transition-colors status-card-idle">
+            <div class="flex items-start gap-2.5">
+              <div id="solverStatusIcon" class="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold shrink-0 status-icon-idle">
+                ?
+              </div>
+              <div class="min-w-0 flex-1">
+                <div id="solverStatusTitle" class="text-sm font-bold app-text-primary">Not Tested</div>
+                <div id="solverStatusDesc" class="text-xs app-text-muted mt-0.5 leading-relaxed">Click "Test Solvability" to solve this map.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <hr class="app-border" />
+
+        <!-- 2. Playtest & Playback Controls -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider app-text-muted" data-i18n="playbackHeader">Playtest & Playback</h2>
+            <span id="stepCounter" class="text-xs font-mono app-accent-text">Step 0 / 0</span>
+          </div>
+
+          <!-- Playtest Button -->
+          <div class="flex gap-2">
+            <button id="playtestBtn"
+              class="playtest-btn flex-1 py-2 px-3 rounded-xl app-btn-secondary disabled:opacity-40 text-xs font-bold flex items-center justify-center gap-2 transition">
+              <span id="playtestIcon">🎮</span>
+              <span id="playtestText" data-i18n="startPlaytest">Playtest (Arrow Keys)</span>
+              <kbd id="playtestHotkeyBadge" class="hotkey-kbd text-[10px] px-1.5 py-0.5 rounded font-mono">O</kbd>
+            </button>
+            <button id="resetPlaytestBtn" class="hidden px-3 py-2 rounded-xl app-btn-secondary text-xs font-medium app-accent-text transition" title="Reset Playtest">
+              ↺
+            </button>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-2 app-input-box rounded-full overflow-hidden border app-border">
+            <div id="stepProgressBar" class="h-full bg-[#f1cb59] transition-all duration-150" style="width: 0%"></div>
+          </div>
+
+          <!-- Main Playback Buttons -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="playPauseBtn" disabled
+              class="col-span-2 py-2.5 px-4 rounded-xl app-btn-primary font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
+              <span id="playPauseIcon">▶</span>
+              <span id="playPauseText">Play Solution</span>
+            </button>
+
+            <button id="prevStepBtn" disabled data-i18n="prevStep"
+              class="py-2 px-3 rounded-lg app-btn-secondary disabled:opacity-40 text-xs font-medium transition">
+              ⏮ Prev
+            </button>
+            <button id="nextStepBtn" disabled data-i18n="nextStep"
+              class="py-2 px-3 rounded-lg app-btn-secondary disabled:opacity-40 text-xs font-medium transition">
+              Next ⏭
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <button id="resetPlaybackBtn" disabled data-i18n="backToStart"
+              class="px-2.5 py-1.5 rounded-lg app-btn-subtle disabled:opacity-40 text-[11px] transition shrink-0">
+              ↺ Start
+            </button>
+            <div class="flex items-center gap-2 flex-1">
+              <span class="text-[11px] app-text-muted shrink-0" data-i18n="speedLabel">Speed</span>
+              <input type="range" id="speedSlider" min="80" max="600" step="20" value="220" class="w-full" />
+              <span id="speedLabel" class="text-[11px] font-mono app-text-secondary w-11 text-right">220ms</span>
+            </div>
+          </div>
+
+          <!-- Move Sequence List -->
+          <div class="app-input-box border app-border rounded-xl p-2.5 max-h-32 overflow-y-auto">
+            <div id="moveListContainer" class="flex flex-wrap gap-1.5 text-[11px]">
+              <span class="app-text-muted">No solution steps yet</span>
+            </div>
+          </div>
+        </section>
+
+        <hr class="app-border" />
+
+        <!-- 3. Export Map JSON -->
+        <section class="space-y-2.5 flex-1 flex flex-col min-h-[160px]">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider app-text-muted" data-i18n="exportJsonHeader">Export Map JSON</h2>
+            <div class="flex items-center gap-1.5">
+              <button id="copyJsonBtn" data-i18n="copyJson"
+                class="px-2.5 py-1 rounded-md app-btn-secondary text-[11px] font-medium app-accent-text transition">
+                Copy JSON
+              </button>
+              <button id="downloadJsonBtn" data-i18n="downloadJson"
+                class="px-2.5 py-1 rounded-md app-btn-secondary text-[11px] font-medium transition">
+                Download
+              </button>
+            </div>
+          </div>
+
+          <textarea id="jsonOutput" readonly spellcheck="false"
+            class="w-full flex-1 min-h-[120px] app-input-box border app-border rounded-xl p-2.5 text-[11px] font-mono app-text-secondary focus:outline-none focus:border-[#f1cb59] resize-none leading-relaxed"></textarea>
+        </section>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl app-toast border border-[#f1cb59] text-xs font-medium shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200">
+    Notification
+  </div>
+
+  <!-- Separated JavaScript Modules -->
+  <script src="js/solver.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

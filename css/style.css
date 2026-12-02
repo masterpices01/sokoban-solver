@@ -1,0 +1,368 @@
+/* ==========================================================================
+   Theme Variables (Default: Light Theme)
+   ========================================================================== */
+:root,
+[data-theme="light"] {
+  --bg-app: #f3f3f7;
+  --bg-panel: #ffffff;
+  --bg-card: #f7f7fb;
+  --bg-input: #ececf3;
+  --bg-hover: #e5e5ef;
+  --bg-footer: #eaeaf1;
+  --bg-overlay: rgba(255, 255, 255, 0.92);
+  --bg-popover: #ffffff;
+  --bg-toast: #ffffff;
+
+  --border-subtle: #dcdce6;
+  --border-strong: #c5c4d4;
+
+  --text-primary: #18171c;
+  --text-secondary: #434150;
+  --text-muted: #767486;
+
+  --accent-gold: #c99210;
+  --accent-gold-bg: #f1cb59;
+  --accent-gold-hover: #fae28c;
+  --accent-gold-soft: rgba(241, 203, 89, 0.22);
+
+  --toggle-track: #cfd0dc;
+  --toggle-thumb: #ffffff;
+
+  --danger-bg: #fef2f2;
+  --danger-hover: #fee2e2;
+  --danger-border: #fca5a5;
+  --danger-text: #b91c1c;
+
+  --success-bg: #ecfdf5;
+  --success-border: #6ee7b7;
+
+  --disabled-bg: #e2e2ea;
+  --disabled-text: #9a98a8;
+
+  --scrollbar-track: #ececf3;
+  --scrollbar-thumb: #c4c3d0;
+  --scrollbar-thumb-hover: #9e9ca8;
+
+  /* Canvas Palette */
+  --canvas-bg: #e6e6ee;
+  --canvas-board: #d8d8e2;
+  --canvas-grid: rgba(24, 23, 28, 0.14);
+  --canvas-frame-band: #c4c3d0;
+  --canvas-frame-outer: #868496;
+}
+
+/* ==========================================================================
+   Dark Theme Overrides
+   ========================================================================== */
+[data-theme="dark"] {
+  --bg-app: #18171c;
+  --bg-panel: #212027;
+  --bg-card: #282730;
+  --bg-input: #18171c;
+  --bg-hover: #31303b;
+  --bg-footer: #1d1c22;
+  --bg-overlay: rgba(33, 32, 39, 0.92);
+  --bg-popover: #26252e;
+  --bg-toast: #2c2b35;
+
+  --border-subtle: #32303b;
+  --border-strong: #3e3c4a;
+
+  --text-primary: #f3f3f6;
+  --text-secondary: #d1cfd9;
+  --text-muted: #9e9ca8;
+
+  --accent-gold: #f1cb59;
+  --accent-gold-bg: #f1cb59;
+  --accent-gold-hover: #fae28c;
+  --accent-gold-soft: rgba(241, 203, 89, 0.14);
+
+  --toggle-track: #363442;
+  --toggle-thumb: #18171c;
+
+  --danger-bg: #35262b;
+  --danger-hover: #463037;
+  --danger-border: #5a3b45;
+  --danger-text: #f5b7c2;
+
+  --success-bg: #1d2e26;
+  --success-border: rgba(52, 211, 153, 0.5);
+
+  --disabled-bg: #32303b;
+  --disabled-text: #6e6c7a;
+
+  --scrollbar-track: #1b1a20;
+  --scrollbar-thumb: #3d3b48;
+  --scrollbar-thumb-hover: #545163;
+
+  /* Canvas Palette */
+  --canvas-bg: #18171c;
+  --canvas-board: #1f1e25;
+  --canvas-grid: rgba(255, 255, 255, 0.09);
+  --canvas-frame-band: #09080c;
+  --canvas-frame-outer: #5e5b70;
+}
+
+/* ==========================================================================
+   Base Reset & Typography
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: 'Inter', 'Noto Sans TC', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ==========================================================================
+   Semantic Theme Utility Classes
+   ========================================================================== */
+.app-body { background-color: var(--bg-app); color: var(--text-primary); }
+.app-panel { background-color: var(--bg-panel); }
+.app-card { background-color: var(--bg-card); color: var(--text-primary); }
+.app-card:hover { background-color: var(--bg-hover); }
+.app-input-box { background-color: var(--bg-input); }
+.app-footer { background-color: var(--bg-footer); }
+.app-overlay { background-color: var(--bg-overlay); }
+.app-popover { background-color: var(--bg-popover); }
+.app-toast { background-color: var(--bg-toast); color: var(--text-primary); }
+
+.app-border { border-color: var(--border-subtle); }
+.app-border-strong { border-color: var(--border-strong); }
+.app-divider { background-color: var(--border-subtle); }
+
+.app-text-primary { color: var(--text-primary); }
+.app-text-secondary { color: var(--text-secondary); }
+.app-text-muted { color: var(--text-muted); }
+.app-accent-text { color: var(--accent-gold); }
+
+.app-hover-bg:hover { background-color: var(--bg-hover); }
+
+.app-badge {
+  background-color: var(--bg-card);
+  color: var(--accent-gold);
+  border: 1px solid var(--border-strong);
+}
+
+.toggle-track { background-color: var(--toggle-track); }
+.toggle-thumb { background-color: var(--toggle-thumb); }
+
+.app-btn-primary {
+  background-color: var(--accent-gold-bg);
+  color: #18171c;
+}
+.app-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-gold-hover);
+}
+.app-btn-primary:disabled {
+  background-color: var(--disabled-bg);
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+.app-btn-secondary {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+.app-btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+}
+
+.app-btn-subtle {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+.app-btn-subtle:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+}
+
+.app-btn-danger {
+  background-color: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
+}
+.app-btn-danger:hover:not(:disabled) {
+  background-color: var(--danger-hover);
+}
+
+.app-icon-btn {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+.app-icon-btn:hover,
+.app-icon-btn.active {
+  background-color: var(--bg-hover);
+  color: var(--accent-gold);
+  border-color: var(--accent-gold);
+}
+
+.hotkey-kbd {
+  background-color: var(--bg-input);
+  color: var(--accent-gold);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Status Cards */
+.status-card-idle {
+  background-color: var(--bg-card);
+  border-color: var(--border-strong);
+}
+.status-card-solving {
+  background-color: var(--bg-card);
+  border-color: var(--accent-gold);
+}
+.status-card-solvable {
+  background-color: var(--success-bg);
+  border-color: var(--success-border);
+}
+.status-card-unsolvable {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+.status-icon-idle {
+  background-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Range Slider Styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--border-subtle);
+  height: 6px;
+  border-radius: 999px;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-gold-bg);
+  cursor: pointer;
+  border: 2px solid var(--bg-panel);
+}
+
+/* Canvas Cursor States */
+#sokobanCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.cursor-paint { cursor: crosshair; }
+.cursor-grab { cursor: grab; }
+.cursor-grabbing { cursor: grabbing; }
+.cursor-play { cursor: default; }
+
+/* Active Button States */
+.tool-btn.active {
+  background-color: var(--accent-gold-soft);
+  border-color: var(--accent-gold);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 1px rgba(241, 203, 89, 0.35);
+}
+
+.preset-btn {
+  background-color: var(--bg-card);
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+.preset-btn:hover {
+  background-color: var(--bg-hover);
+}
+.preset-btn.active {
+  background-color: var(--accent-gold-soft);
+  border-color: var(--accent-gold);
+  color: var(--text-primary);
+}
+
+.step-chip {
+  background-color: var(--bg-card);
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+.step-chip:hover {
+  border-color: var(--accent-gold);
+}
+.step-chip.push-step {
+  background-color: var(--accent-gold-soft);
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+.step-chip.active {
+  background-color: #f1cb59;
+  color: #18171c;
+  font-weight: 700;
+  border-color: #c99e30;
+}
+
+.playtest-btn.active {
+  background-color: #34d399;
+  border-color: #10b981;
+  color: #0e1a14;
+}
+.playtest-btn.active .hotkey-kbd {
+  background-color: rgba(14, 26, 20, 0.18);
+  color: #0e1a14;
+  border-color: rgba(14, 26, 20, 0.3);
+}
+
+.lang-btn:hover {
+  background-color: var(--bg-hover);
+}
+.lang-btn.active {
+  background-color: var(--accent-gold-soft);
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+
+/* Hotkey Binding Row */
+.hotkey-bind-btn {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-gold);
+  min-width: 64px;
+}
+.hotkey-bind-btn:hover {
+  border-color: var(--accent-gold);
+}
+.hotkey-bind-btn.listening {
+  background-color: var(--accent-gold-soft);
+  border-color: var(--accent-gold);
+  color: var(--text-primary);
+  animation: pulseBorder 1s infinite;
+}
+
+@keyframes pulseBorder {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(241, 203, 89, 0.5); }
+  50% { box-shadow: 0 0 0 3px rgba(241, 203, 89, 0.2); }
+}
